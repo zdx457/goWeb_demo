@@ -51,9 +51,20 @@ func initDB() {
 }
 
 // 将数据持久化到文件
-func saveDB() {
-	data, _ := json.MarshalIndent(db, "", "  ")
-	os.WriteFile(dataFile, data, 0644)
+func saveDB() error {
+	// 创建logs文件夹，不存在就新建，0755是文件夹权限
+	err := os.MkdirAll("./logs", 0755)
+	if err != nil {
+		return err // 创建文件夹失败，把错误返回
+	}
+	// 将内存里的db数据格式化转为json字节数组
+	data, err := json.MarshalIndent(db, "", "  ")
+	if err != nil {
+		return err // json转换失败返回错误
+	}
+	// 把json数据写入 logs/data.json 文件，0644是文件读写权限
+	err = os.WriteFile("./logs/data.json", data, 0644)
+	return err // 返回文件写入的错误，成功就是nil
 }
 
 // 生成安全的随机ID
