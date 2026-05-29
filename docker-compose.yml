@@ -1,6 +1,4 @@
 # docker-compose.yml
-
-
 services:
   golang-env:
     image: golang:1.22-alpine
@@ -9,10 +7,56 @@ services:
     volumes:
       - .:/usr/src/app
     ports:
-      - "8080:8080" # 浏览器直接访问 8080 端口
+      - "8080:8080"
     environment:
       - GOPROXY=https://goproxy.cn,direct
       - GO111MODULE=on
-    command: go run main.go
-    # 新增这一行：设置容器总是自动重启（除非你手动停止它）
+      - MYSQL_DSN=root:root1234@tcp(mysql-db:3306)/user_center?charset=utf8mb4&parseTime=True&loc=Local
+      - REDIS_ADDR=redis-cache:6379
+    command: go run .
     restart: always
+    depends_on:
+      - mysql-db
+      - redis-cache
+
+  mysql-db:
+    image: mysql:8.0
+    container_name: user-center-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root1234
+      - MYSQL_DATABASE=user_center
+    volumes:
+      # 【核心修改】去掉了 ./，改为使用下方声明的命名卷
+      - mysql_data:/var/lib/mysql
+    restart: always
+
+  redis-cache:
+    image: redis:alpine
+    container_name: user-center-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      # 【核心修改】去掉了 ./，改为使用下方声明的命名卷
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    restart: always
+
+  # 4. 新增：网页版数据库可视化管理工具
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: user-center-pma
+    ports:
+      - "8081:80" # 映射到本机的 8081 端口
+    environment:
+      - PMA_HOST=mysql-db # 自动通过 Docker 网络连接内部的 mysql 容器
+      - PMA_PORT=3306
+    depends_on:
+      - mysql-db
+    restart: always
+
+# 【新增】告诉 Docker 在它自己的安全区里创建这两个虚拟硬盘
+volumes:
+  mysql_data:
+  redis_data:
