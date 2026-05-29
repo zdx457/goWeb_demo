@@ -1,0 +1,18 @@
+# docker-compose.yml
+
+
+services:
+  golang-env:
+    image: golang:1.22-alpine
+    container_name: user-center-container
+    working_dir: /usr/src/app
+    volumes:
+      - .:/usr/src/app
+    ports:
+      - "8080:8080" # 浏览器直接访问 8080 端口
+    environment:
+      - GOPROXY=https://goproxy.cn,direct
+      - GO111MODULE=on
+    command: go run main.go
+    # 新增这一行：设置容器总是自动重启（除非你手动停止它）
+    restart: always

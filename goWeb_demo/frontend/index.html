@@ -1,0 +1,79 @@
+<!-- fronted/index.html -->
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>极简用户中心演示</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f9; display: flex; justify-content: center; padding-top: 50px; }
+        .card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); width: 350px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .hidden { display: none; }
+        .info { background: #eef; padding: 10px; font-size: 12px; margin-top: 15px; border-radius: 4px; color: #555; word-break: break-all;}
+    </style>
+</head>
+<body>
+
+<div id="login-box" class="card">
+    <h2>登录 / 注册</h2>
+    <input type="text" id="phone" placeholder="请输入手机号" value="13800138000">
+    <input type="text" id="code" placeholder="验证码 (固定 000000)" value="000000">
+    <button onclick="login()">登录</button>
+</div>
+
+<div id="profile-box" class="card hidden">
+    <h2>个人中心</h2>
+    <p>手机号: <strong id="display-phone"></strong></p>
+    <input type="text" id="nickname" placeholder="修改您的昵称">
+    <button onclick="updateNickname()">保存昵称</button>
+    
+    <div class="info">
+        <b>安全脱敏 ID (请求头携带):</b><br>
+        <span id="display-id"></span>
+    </div>
+</div>
+
+<script>
+    let secureUserId = "";
+
+    async function login() {
+        const phone = document.getElementById("phone").value;
+        const code = document.getElementById("code").value;
+
+        const res = await fetch("/api/login", {
+            method: "POST",
+            body: JSON.stringify({ phone, code })
+        });
+        
+        if (!res.ok) return alert("登录失败，请检查验证码");
+        
+        const data = await res.json();
+        secureUserId = data.user_id;
+        document.getElementById("display-phone").innerText = data.phone;
+        document.getElementById("nickname").value = data.nickname;
+        document.getElementById("display-id").innerText = data.user_id;
+
+        document.getElementById("login-box").classList.add("hidden");
+        document.getElementById("profile-box").classList.remove("hidden");
+    }
+
+    async function updateNickname() {
+        const nickname = document.getElementById("nickname").value;
+        const res = await fetch("/api/profile", {
+            method: "POST",
+            headers: { "X-User-ID": secureUserId },
+            body: JSON.stringify({ nickname })
+        });
+
+        if (res.ok) {
+            alert("昵称更新成功！");
+        } else {
+            alert("更新失败，身份失效");
+        }
+    }
+</script>
+
+</body>
+</html>
