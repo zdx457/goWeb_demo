@@ -12,6 +12,7 @@ func main() {
 	InitRedis()
 
 	// 2. 注册 API 路由
+	http.HandleFunc("/api/sms/send", enableCORS(sendSmsHandler)) // 👈 新增这行，注册发短信接口
 	http.HandleFunc("/api/login", enableCORS(loginHandler))
 	http.HandleFunc("/api/profile", enableCORS(profileHandler))
 

@@ -57,3 +57,27 @@ func GetUserCache(secureID string) (*User, error) {
 func DeleteUserCache(secureID string) {
 	RDB.Del(ctx, "user:"+secureID)
 }
+
+// ==================== 验证码相关 Redis 操作 ====================
+
+// 1. 设置 60 秒防刷锁 (SetNX 机制：如果 key 不存在才能设置成功)
+func SetSmsLock(phone string) bool {
+	// 设置 60 秒过期，如果成功返回 true，说明 60 秒内没发过
+	success, _ := RDB.SetNX(ctx, "sms_lock:"+phone, "locked", 60*time.Second).Result()
+	return success
+}
+
+// 2. 将生成的验证码存入 Redis (设置 5 分钟过期 TTL)
+func SetVerifyCode(phone string, code string) {
+	RDB.Set(ctx, "verify_code:"+phone, code, 5*time.Minute)
+}
+
+// 3. 从 Redis 中读取验证码
+func GetVerifyCode(phone string) (string, error) {
+	return RDB.Get(ctx, "verify_code:"+phone).Result()
+}
+
+// 4. 用完即焚：验证成功后立刻删除验证码，防止抓包重放攻击
+func DeleteVerifyCode(phone string) {
+	RDB.Del(ctx, "verify_code:"+phone)
+}
