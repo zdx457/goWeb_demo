@@ -87,7 +87,7 @@ func loginHandler(w http.ResponseWriter, r *http.Request) {
 		validCode, err := GetVerifyCode(req.Phone)
 		
 		// 2. 判断：查不到(已过期) 或 不匹配
-		if err != nil || validCode != req.Code {
+		if err != nil || validCode != req.Code { 
 			http.Error(w, `{"error": "验证码错误或已过期"}`, http.StatusUnauthorized)
 			return
 		}
