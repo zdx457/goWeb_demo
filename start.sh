@@ -23,7 +23,6 @@ docker compose down
 
 # 3. 启动新容器（后台运行）
 echo -e "\n${BLUE}⏳ 正在拉起 Go 环境与服务...${NC}"
-# 注意：这里使用的是新版 Docker Compose V2 的命令格式。如果你使用的是很老的版本，可能需要改为 docker-compose up -d
 docker compose up -d
 
 # 4. 检查启动结果并输出指引
@@ -31,6 +30,7 @@ if [ $? -eq 0 ]; then
     echo -e "\n${GREEN}✅ 服务启动成功！环境已在后台稳定运行。${NC}"
     echo -e "----------------------------------------"
     echo -e "🌐 前端演示地址: ${GREEN}http://localhost:8080${NC}"
+    echo -e "🗄️  数据库管理台: ${GREEN}http://localhost:8081${NC}"
     echo -e "📜 查看实时日志: ${BLUE}docker compose logs -f${NC}"
     echo -e "🛑 停止运行服务: ${BLUE}docker compose down${NC}"
     echo -e "----------------------------------------\n"

@@ -8,12 +8,17 @@ import (
 	"gorm.io/gorm"
 )
 
-// User 数据模型 (GORM 会根据这个结构体自动在 MySQL 建表)
+
+// User 定义底层数据模型
 type User struct {
-	ID       uint   `gorm:"primaryKey" json:"internal_id"`                 // MySQL主键
-	SecureID string `gorm:"type:varchar(64);uniqueIndex" json:"secure_id"` // 安全混淆ID，加唯一索引
-	Phone    string `gorm:"type:varchar(20);uniqueIndex" json:"phone"`     // 手机号，加唯一索引
-	Nickname string `gorm:"type:varchar(50)" json:"nickname"`              // 昵称
+	gorm.Model // 👈 直接用这个，它等价于自动包含了 ID, CreatedAt, UpdatedAt, DeletedAt
+	
+	SecureID   string `gorm:"type:varchar(64);uniqueIndex"`
+	Phone      string `gorm:"type:varchar(20);uniqueIndex"`
+	Nickname   string `gorm:"type:varchar(50)"`
+	Email      string `gorm:"type:varchar(100)"` // 邮箱
+	Gender     string `gorm:"type:varchar(10)"`  // 性别
+	Bio        string `gorm:"type:varchar(255)"` // 个人简介
 }
 
 var DB *gorm.DB
